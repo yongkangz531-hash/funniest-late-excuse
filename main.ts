@@ -22,6 +22,11 @@ if (entry.length < 1 || entry.length > 160) {
 if (entry !== entry.trim() || /[\r\n]/.test(entry)) {
   throw new Error("entry must be a single unpadded line");
 }
+// Single-sentence gate: exactly one sentence-ending mark, at the end,
+// so a second sentence can never sneak in during a later edit.
+if (!entry.endsWith(".") || (entry.match(/[.!?]/g) ?? []).length !== 1) {
+  throw new Error("entry must be exactly one sentence");
+}
 
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(out, { recursive: true });
